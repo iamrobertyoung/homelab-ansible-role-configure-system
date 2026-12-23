@@ -5,11 +5,22 @@
     update_cache: true
   tags: molecule-idempotence-notest
 
+# Old kernels can already have filled /boot, and the upgrade would then fail before the cleanup after it.
+- name: Remove unneeded packages before upgrading
+  become: true
+  ansible.builtin.apt:
+    autoremove: true
+
 - name: Upgrade all packages on servers
   become: true
   ansible.builtin.apt:
     upgrade: safe
     force_apt_get: true
+
+- name: Remove unneeded packages after upgrading
+  become: true
+  ansible.builtin.apt:
+    autoremove: true
 
 - name: Check if reboot is necessary
   ansible.builtin.stat:

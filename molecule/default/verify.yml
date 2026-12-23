@@ -68,3 +68,9 @@
       ansible.builtin.assert:
         that:
           - "'github-actions ci -> ansible@homelab' in (ci_authorized_keys.content | b64decode)"
+
+    - name: Check that the unneeded package is removed and its configuration kept
+      ansible.builtin.command: dpkg-query --show --showformat='${db:Status-Abbrev}' nano
+      register: unneeded_package
+      changed_when: false
+      failed_when: unneeded_package.stdout | trim != 'rc'

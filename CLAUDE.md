@@ -25,7 +25,7 @@ molecule verify        # Run verification only
 molecule login         # Access container for debugging
 molecule destroy       # Clean up test containers
 
-# Test role locally (example playbook)
+# Test role locally (example playbook that sets the configure_system tag on the role)
 ansible-playbook -i inventory playbook.yml --tags configure_system
 ```
 
@@ -39,21 +39,17 @@ mise install           # Install required tools
 ## Architecture
 
 **Task execution order** (defined in `tasks/main.yml`):
-1. `update-packages.yml` - apt cache update, safe upgrade, conditional reboot
+1. `update-packages.yml` - apt cache update, autoremove before and after a safe upgrade, conditional reboot
 2. `install-packages.yml` - installs packages from `configure_system_base_packages`
 3. `hostname.yml` - sets hostname (only if `configure_system_hostname` is defined)
 4. `system.yml` - journald retention, logrotate, /tmp cleanup cron
+5. `ci-access.yml` - authorizes the CI keys for the CI user
 
 **Variables**:
 - `vars/main.yml` - base packages list for all systems
 - `defaults/main.yml` - configurable role defaults
 
-**Tags for selective execution:**
-- `configure_system` - all tasks
-- `packages` - updates + installation
-- `updates` - updates only
-- `hostname` - hostname only
-- `maintenance` - system maintenance only
+**Tags**: see the Tags section of [README.md](README.md#tags).
 
 ## YAML Style
 
