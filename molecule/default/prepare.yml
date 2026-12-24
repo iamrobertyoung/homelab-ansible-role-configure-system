@@ -15,3 +15,12 @@
     - name: Create the CI user that real hosts already have
       ansible.builtin.user:
         name: ansible
+
+    - name: Install a package that has a configuration file
+      ansible.builtin.apt:
+        name: nano
+        update_cache: true
+
+    - name: Mark the package as automatically installed so nothing needs it
+      ansible.builtin.command: apt-mark auto nano
+      changed_when: true
